@@ -1,0 +1,131 @@
+version: '3'
+
+vars:
+  UV: uv
+  PYTHON_VERSION: "3.11"
+
+tasks:
+  # Setup and installation
+  install:
+    desc: "Install dependencies using uv"
+    cmds:
+      - "{{.UV}} sync"
+
+  install-dev:
+    desc: "Install development dependencies"
+    cmds:
+      - "{{.UV}} sync --dev"
+
+  # Environment management
+  shell:
+    desc: "Activate the virtual environment"
+    cmds:
+      - "{{.UV}} shell"
+
+  # Code quality
+  lint:
+    desc: "Run linting checks"
+    cmds:
+      - "{{.UV}} run hatch env lint all"
+
+  lint-fix:
+    desc: "Fix linting issues automatically"
+    cmds:
+      - "{{.UV}} run hatch env lint fmt"
+
+  format:
+    desc: "Format code with black and isort"
+    cmds:
+      - "{{.UV}} run hatch env lint fmt"
+
+  type-check:
+    desc: "Run type checking with mypy"
+    cmds:
+      - "{{.UV}} run hatch env typecheck all"
+
+  # Testing
+  test:
+    desc: "Run tests"
+    cmds:
+      - "{{.UV}} run hatch env test no-cov"
+
+  test-cov:
+    desc: "Run tests with coverage"
+    cmds:
+      - "{{.UV}} run hatch env test cov"
+
+  test-watch:
+    desc: "Run tests in watch mode"
+    cmds:
+      - "{{.UV}} run pytest-watch"
+
+  # Build and distribution
+  build:
+    desc: "Build the package"
+    cmds:
+      - "{{.UV}} run hatch build"
+
+  clean:
+    desc: "Clean build artifacts"
+    cmds:
+      - "rm -rf dist/"
+      - "rm -rf build/"
+      - "rm -rf *.egg-info/"
+      - "find . -type d -name __pycache__ -exec rm -rf {} +"
+      - "find . -type f -name '*.pyc' -delete"
+
+  # Development workflow
+  dev-setup:
+    desc: "Complete development environment setup"
+    cmds:
+      - "{{.UV}} sync --dev"
+      - "{{.UV}} run pre-commit install"
+
+  check:
+    desc: "Run all checks (lint, type-check, test)"
+    cmds:
+      - task: lint
+      - task: type-check
+      - task: test-cov
+
+  pre-commit:
+    desc: "Run pre-commit hooks on all files"
+    cmds:
+      - "{{.UV}} run pre-commit run --all-files"
+
+  # Project management
+  new-package:
+    desc: "Create a new package in the monorepo"
+    cmds:
+      - "echo 'Creating new package: {{.CLI_ARGS}}'"
+      - "mkdir -p packages/{{.CLI_ARGS}}/src/{{.CLI_ARGS}}"
+      - "mkdir -p packages/{{.CLI_ARGS}}/tests"
+      - "echo 'Package {{.CLI_ARGS}} created in packages/{{.CLI_ARGS}}/'"
+
+  # Documentation
+  docs:
+    desc: "Generate documentation"
+    cmds:
+      - "echo 'Documentation generation not yet configured'"
+
+  # Utility tasks
+  deps:
+    desc: "Show dependency tree"
+    cmds:
+      - "{{.UV}} tree"
+
+  outdated:
+    desc: "Check for outdated dependencies"
+    cmds:
+      - "{{.UV}} pip list --outdated"
+
+  upgrade:
+    desc: "Upgrade dependencies"
+    cmds:
+      - "{{.UV}} pip install --upgrade-package"
+
+  # Default task
+  default:
+    desc: "Show available tasks"
+    cmds:
+      - "task --list"
