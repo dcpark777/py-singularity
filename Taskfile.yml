@@ -5,127 +5,108 @@ vars:
   PYTHON_VERSION: "3.11"
 
 tasks:
-  # Setup and installation
-  install:
-    desc: "Install dependencies using uv"
+  # Package management (like sbt project)
+  project:
+    desc: "Switch to a specific package (like 'sbt project')"
+    silent: true
     cmds:
-      - "{{.UV}} sync"
+      - "if [ '{{.CLI_ARGS}}' = 'root' ]; then cd $(git rev-parse --show-toplevel); else cd packages/{{.CLI_ARGS}}; fi"
+    vars:
+      CLI_ARGS: "{{.CLI_ARGS}}"
 
-  install-dev:
-    desc: "Install development dependencies"
+  # Individual package tasks
+  spark-core:
+    desc: "Switch to spark-core package"
+    silent: true
     cmds:
-      - "{{.UV}} sync --dev"
+      - "cd packages/spark-core"
 
-  # Environment management
-  shell:
-    desc: "Activate the virtual environment"
+  root:
+    desc: "Switch to root project level"
+    silent: true
     cmds:
-      - "{{.UV}} shell"
+      - "cd $(git rev-parse --show-toplevel)"
 
-  # Code quality
+  # Package-specific tasks (run from package directory)
+  test:
+    desc: "Run tests for current package"
+    silent: true
+    cmds:
+      - "{{.UV}} run pytest"
+
   lint:
-    desc: "Run linting checks"
+    desc: "Run linting for current package"
+    silent: true
     cmds:
       - "{{.UV}} run hatch env lint all"
 
-  lint-fix:
-    desc: "Fix linting issues automatically"
-    cmds:
-      - "{{.UV}} run hatch env lint fmt"
-
-  format:
-    desc: "Format code with black and isort"
-    cmds:
-      - "{{.UV}} run hatch env lint fmt"
-
-  type-check:
-    desc: "Run type checking with mypy"
-    cmds:
-      - "{{.UV}} run hatch env typecheck all"
-
-  # Testing
-  test:
-    desc: "Run tests"
-    cmds:
-      - "{{.UV}} run hatch env test no-cov"
-
-  test-cov:
-    desc: "Run tests with coverage"
-    cmds:
-      - "{{.UV}} run hatch env test cov"
-
-  test-watch:
-    desc: "Run tests in watch mode"
-    cmds:
-      - "{{.UV}} run pytest-watch"
-
-  # Build and distribution
   build:
-    desc: "Build the package"
+    desc: "Build current package"
+    silent: true
     cmds:
       - "{{.UV}} run hatch build"
 
-  clean:
-    desc: "Clean build artifacts"
-    cmds:
-      - "rm -rf dist/"
-      - "rm -rf build/"
-      - "rm -rf *.egg-info/"
-      - "find . -type d -name __pycache__ -exec rm -rf {} +"
-      - "find . -type f -name '*.pyc' -delete"
-
-  # Development workflow
   dev-setup:
-    desc: "Complete development environment setup"
+    desc: "Setup development environment for current package"
+    silent: true
     cmds:
       - "{{.UV}} sync --dev"
-      - "{{.UV}} run pre-commit install"
 
-  check:
-    desc: "Run all checks (lint, type-check, test)"
+  # List available packages
+  projects:
+    desc: "List available packages"
+    silent: true
     cmds:
-      - task: lint
-      - task: type-check
-      - task: test-cov
+      - "ls -1 packages/ | grep -v '^\\.'"
 
-  pre-commit:
-    desc: "Run pre-commit hooks on all files"
+  # Global tasks (run from root)
+  test-all:
+    desc: "Run tests for all packages"
+    silent: true
     cmds:
-      - "{{.UV}} run pre-commit run --all-files"
+      - "for pkg in packages/*/; do cd $$pkg && {{.UV}} run pytest && cd ../..; done"
 
-  # Project management
+  lint-all:
+    desc: "Run linting for all packages"
+    silent: true
+    cmds:
+      - "for pkg in packages/*/; do cd $$pkg && {{.UV}} run hatch env lint all && cd ../..; done"
+
+  build-all:
+    desc: "Build all packages"
+    silent: true
+    cmds:
+      - "for pkg in packages/*/; do cd $$pkg && {{.UV}} run hatch build && cd ../..; done"
+
+  # Package creation
   new-package:
     desc: "Create a new package in the monorepo"
+    silent: true
     cmds:
-      - "echo 'Creating new package: {{.CLI_ARGS}}'"
       - "mkdir -p packages/{{.CLI_ARGS}}/src/{{.CLI_ARGS}}"
       - "mkdir -p packages/{{.CLI_ARGS}}/tests"
-      - "echo 'Package {{.CLI_ARGS}} created in packages/{{.CLI_ARGS}}/'"
+    vars:
+      CLI_ARGS: "{{.CLI_ARGS}}"
 
-  # Documentation
-  docs:
-    desc: "Generate documentation"
+  # Examples
+  example-lineage:
+    desc: "Run the lineage example"
+    silent: true
     cmds:
-      - "echo 'Documentation generation not yet configured'"
-
-  # Utility tasks
-  deps:
-    desc: "Show dependency tree"
-    cmds:
-      - "{{.UV}} tree"
-
-  outdated:
-    desc: "Check for outdated dependencies"
-    cmds:
-      - "{{.UV}} pip list --outdated"
-
-  upgrade:
-    desc: "Upgrade dependencies"
-    cmds:
-      - "{{.UV}} pip install --upgrade-package"
+      - "cd packages/spark-core && {{.UV}} run python examples/lineage_example.py"
 
   # Default task
   default:
-    desc: "Show available tasks"
+    desc: "Show available tasks and packages"
     cmds:
-      - "task --list"
+      - "echo 'Available packages:'"
+      - "ls -1 packages/ | grep -v '^\\.'"
+      - "echo ''"
+      - "echo 'Usage:'"
+      - "echo '  task spark-core              # Switch to spark-core package'"
+      - "echo '  task root                    # Switch to root project level'"
+      - "echo '  task project <package-name>  # Switch to any package (generic)'"
+      - "echo '  task test                    # Run tests for current package'"
+      - "echo '  task lint                    # Run linting for current package'"
+      - "echo '  task build                   # Build current package'"
+      - "echo '  task test-all                # Run tests for all packages'"
