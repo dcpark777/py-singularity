@@ -2,6 +2,7 @@
 
 from .parser import PhysicalPlanParser
 from .graph import LineageGraph, Node, Edge
+from .builder import LineageGraphBuilder
 from .visualizer import LineageVisualizer
 
 __all__ = [
@@ -9,5 +10,6 @@ __all__ = [
     "LineageGraph", 
     "Node",
     "Edge",
+    "LineageGraphBuilder",
     "LineageVisualizer"
 ]

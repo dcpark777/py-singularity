@@ -7,7 +7,7 @@ name = "spark-core"
 version = "0.1.0"
 description = "Core functionality for Spark applications"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.8.1"
 license = {text = "MIT"}
 authors = [
     {name = "Dan Park", email = "dcpark913@gmail.com"},
@@ -38,7 +38,7 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src"]
+packages = ["src/spark_core"]
 
 [tool.hatch.envs.default]
 dependencies = [

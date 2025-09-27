@@ -1,5 +1,7 @@
 version: '3'
 
+silent: true
+
 vars:
   UV: uv
   PYTHON_VERSION: "3.11"
@@ -8,70 +10,59 @@ tasks:
   # Setup and installation
   install:
     desc: "Install dependencies using uv"
-    silent: true
     cmds:
       - "{{.UV}} sync"
 
   install-dev:
     desc: "Install development dependencies"
-    silent: true
     cmds:
       - "{{.UV}} sync --dev"
 
   # Code quality
   lint:
     desc: "Run linting checks"
-    silent: true
     cmds:
       - "{{.UV}} run hatch env lint all"
 
   lint-fix:
     desc: "Fix linting issues automatically"
-    silent: true
     cmds:
       - "{{.UV}} run hatch env lint fmt"
 
   format:
     desc: "Format code with black and isort"
-    silent: true
     cmds:
       - "{{.UV}} run hatch env lint fmt"
 
   type-check:
     desc: "Run type checking with mypy"
-    silent: true
     cmds:
       - "{{.UV}} run hatch env typecheck all"
 
   # Testing
   test:
     desc: "Run tests"
-    silent: true
     cmds:
       - "{{.UV}} run hatch env test no-cov"
 
   test-cov:
     desc: "Run tests with coverage"
-    silent: true
     cmds:
       - "{{.UV}} run hatch env test cov"
 
   test-watch:
     desc: "Run tests in watch mode"
-    silent: true
     cmds:
       - "{{.UV}} run pytest-watch"
 
   # Build and distribution
   build:
     desc: "Build the package"
-    silent: true
     cmds:
       - "{{.UV}} run hatch build"
 
   clean:
     desc: "Clean build artifacts"
-    silent: true
     cmds:
       - "rm -rf dist/"
       - "rm -rf build/"
@@ -82,14 +73,12 @@ tasks:
   # Development workflow
   dev-setup:
     desc: "Complete development environment setup"
-    silent: true
     cmds:
       - "{{.UV}} sync --dev"
       - "{{.UV}} run pre-commit install"
 
   check:
     desc: "Run all checks (lint, type-check, test)"
-    silent: true
     cmds:
       - task: lint
       - task: type-check
@@ -97,46 +86,39 @@ tasks:
 
   pre-commit:
     desc: "Run pre-commit hooks on all files"
-    silent: true
     cmds:
       - "{{.UV}} run pre-commit run --all-files"
 
   # Lineage-specific tasks
   example-lineage:
     desc: "Run the lineage example"
-    silent: true
     cmds:
       - "{{.UV}} run python examples/lineage_example.py"
 
   lineage-test:
     desc: "Run only lineage module tests"
-    silent: true
     cmds:
       - "{{.UV}} run pytest tests/lineage/ -v"
 
   # Documentation
   docs:
     desc: "Generate documentation"
-    silent: true
     cmds:
       - "echo 'Documentation generation not yet configured'"
 
   # Utility tasks
   deps:
     desc: "Show dependency tree"
-    silent: true
     cmds:
       - "{{.UV}} tree"
 
   outdated:
     desc: "Check for outdated dependencies"
-    silent: true
     cmds:
       - "{{.UV}} pip list --outdated"
 
   upgrade:
     desc: "Upgrade dependencies"
-    silent: true
     cmds:
       - "{{.UV}} pip install --upgrade-package"
 

@@ -1,5 +1,7 @@
 version: '3'
 
+silent: true
+
 vars:
   UV: uv
   PYTHON_VERSION: "3.11"
@@ -17,15 +19,19 @@ tasks:
   # Individual package tasks
   spark-core:
     desc: "Switch to spark-core package"
-    silent: true
     cmds:
-      - "cd packages/spark-core"
+      - cd packages/spark-core
 
   root:
     desc: "Switch to root project level"
-    silent: true
     cmds:
-      - "cd $(git rev-parse --show-toplevel)"
+      - "echo 'To switch to root project level, run:'"
+      - "echo '  cd $(git rev-parse --show-toplevel)'"
+      - "echo ''"
+      - "echo 'Or add this to your ~/.zshrc:'"
+      - "echo '  alias pkg-root=\"cd $(git rev-parse --show-toplevel)\"'"
+      - "echo ''"
+      - "echo 'Then use: pkg-root'"
 
   # Package-specific tasks (run from package directory)
   test:
@@ -93,7 +99,7 @@ tasks:
     desc: "Run the lineage example"
     silent: true
     cmds:
-      - "cd packages/spark-core && {{.UV}} run python examples/lineage_example.py"
+      - "cd packages/spark-core && uv run python examples/lineage_example.py"
 
   # Default task
   default:
